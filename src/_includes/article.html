@@ -1,0 +1,19 @@
+<article class="essay">
+  <header class="essay__head">
+    <p class="readout">
+      <span>Page:{{ kind }}</span>
+      <span>Number:{{ number }}</span>
+      <span>Category:{{ category }}</span>
+      <span>Published:<time datetime="{{ date }}">{{ year }}.{{ month }}.{{ day }}</time></span>
+      <a href="#index">Index ↑</a>
+    </p>
+    <h1 class="essay__title" data-vt="essay-{{ number }}">{{ title }}</h1>
+  </header>
+  <div class="prose">
+{{ content }}
+  </div>
+  <footer class="essay__foot">
+    <a href="{{ back }}">← {{ back_label }}</a>
+    <a href="#index">Top ↑</a>
+  </footer>
+</article>

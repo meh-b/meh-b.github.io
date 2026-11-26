@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="{{ site_language }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
+<title>{{ title }}{{ title_end }}</title>
+<meta name="description" content="{{ description }}">
+<link rel="icon" href="/media/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<link rel="alternate" type="application/rss+xml" title="{{ site_title }}" href="/feed.xml">
+<script src="/js/bits.js" defer></script>
+<script src="/js/fluid.js" defer></script>
+</head>
+<body data-picture-code="{{ picture-code }}" data-background="{{ background }}">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <a class="masthead__home" href="/">
+    <span class="masthead__name">{{ site_title }}</span>
+    <span class="masthead__role">{{ site_role }}</span>
+  </a>
+</header>
+
+<nav class="toc" id="index" aria-label="Sections">
+  <ol>
+    <li><a href="/papers/"><span class="toc__no">01</span> Papers</a></li>
+    <li><a href="/teaching/"><span class="toc__no">02</span> Teaching</a></li>
+    <li><a href="/math135/"><span class="toc__no">03</span> Calculus I</a></li>
+    <li><a href="/cv/"><span class="toc__no">04</span> CV</a></li>
+    <li><a href="/articles/mental-health/"><span class="toc__no">05</span> Mental health</a></li>
+    <li><a href="/poems/"><span class="toc__no">06</span> Poems</a></li>
+    <li><a href="/writing/"><span class="toc__no">07</span> All writing</a></li>
+    <li><a href="/#contact"><span class="toc__no">08</span> Contact</a></li>
+  </ol>
+</nav>
+
+<main id="main">
+{{ content }}
+</main>
+
+<footer class="foot">
+  <p class="foot__mark">{{ site_title }}</p>
+  <p class="foot__meta">
+    <span>© {{ build_year }}</span>
+    <a href="/">Index</a>
+    <a href="mailto:mbahri@math.rutgers.edu">mbahri@math.rutgers.edu</a>
+    <a href="/colophon/">Colophon</a>
+    <a href="/feed.xml">Feed</a>
+    <a class="foot__top" href="#index">Top ↑</a>
+  </p>
+</footer>
+</body>
+</html>

@@ -1,3 +1,6 @@
-# Nextcloud sync files, kept out of the public site.
+# Nextcloud sync files, kept out of the repository.
 .nextcloudsync.log
 .sync_*
+
+# The finished site, made by  perl build.pl . GitHub builds its own copy.
+_site/

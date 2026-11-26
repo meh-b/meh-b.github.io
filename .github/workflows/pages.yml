@@ -1,0 +1,54 @@
+# Builds the site with build.pl and publishes it on GitHub Pages every time
+# something is pushed to main. It takes about a minute; the Actions tab on
+# github.com shows each run.
+#
+# One-time setup on github.com, before the first push: the repository's
+# Settings → Pages → Build and deployment → Source: "GitHub Actions".
+
+name: Publish the site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time; a newer push waits for the one before it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build the site into _site/
+        run: perl build.pl
+
+      - name: Add the not-found page and keep the old page addresses working
+        run: |
+          cp _site/404/index.html _site/404.html
+          moved() {
+            printf '<!DOCTYPE html>\n<html lang="en">\n<meta charset="utf-8">\n<title>Moved</title>\n<meta http-equiv="refresh" content="0; url=%s">\n<link rel="canonical" href="https://darbahri.com%s">\n<p>This page has moved to <a href="%s">%s</a>.</p>\n</html>\n' "$2" "$2" "$2" "$2" > "_site/$1"
+          }
+          moved papers.html   /papers/
+          moved teaching.html /teaching/
+          moved cv.html       /cv/
+          moved health.html   /articles/mental-health/
+          moved poems.html    /poems/
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
