@@ -34,7 +34,8 @@ run; a red ✗ means the build stopped, and clicking it shows the reason.
 | CV | `src/cv.html`, PDF at `src/cv.pdf` | `/cv/`, `/cv.pdf` |
 | Mental health | `src/articles/mental-health.html` | `/articles/mental-health/` |
 | Each poem | `src/articles/<name>.html` | `/articles/<name>/` |
-| Poems, All writing | `src/poems.html`, `src/writing.html` | `/poems/`, `/writing/` |
+| Poems | `src/poems.html` | `/poems/` |
+| Contact | `src/contact.html` | `/contact/` |
 | Colophon, not found | `src/colophon.html`, `src/404.html` | `/colophon/` |
 
 The numbered index at the top of every page, and the footer, are in
@@ -69,7 +70,7 @@ papers list is in `src/index.html`.
       <p>The next stanza</p>
     </div>
 
-It appears on the Poems page, on All writing and in the RSS feed by itself.
+It appears on the Poems page and in the RSS feed by itself.
 For an essay, leave out `kind`, `back` and `back_label` and write ordinary
 paragraphs (`<p class="lede">` makes the first one a little larger). Lists
 show the newest first; pieces with the same date are in alphabetical order
@@ -86,9 +87,14 @@ its `list:` line to the new category, and add it to the index in
   `src/css/site.css`, with their dark-mode values just below. This site's
   own additions (papers, slides, poems, quotations) are at the end of that
   file.
-- The picture on the home page is a "plate": a greyscale file,
-  `src/media/plates/lee-yang-zeros.jpg`, which the stylesheet colours to
-  match the page and turns over for dark mode.
+- The picture near the top of each page is a "plate": a greyscale file in
+  `src/media/plates/`, which the stylesheet colours to match the page and
+  turns over for dark mode. `plate--moss`, `plate--rust` or `plate--ochre`
+  on the `<figure>` picks the colour; without one it's blue. The pictures
+  are simulations: the Lee–Yang zeros, the Gaussian free field and its
+  level lines, Brownian motion, the membrane model, the critical Ising
+  model and Liouville quantum gravity. The Python scripts that made them are
+  in `tools/` (they need numpy, scipy, matplotlib and Pillow).
 - `src/js/bits.js` makes the plate arrive as a block of symbols that settles
   into the picture, and brings the symbols back under the pointer.
   `picture-code: no` in a page's header turns it off there.
