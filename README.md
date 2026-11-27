@@ -102,8 +102,10 @@ its `list:` line to the new category, and add it to the index in
   says `background: fluid` (the home page).
 - Both scripts stop for anyone whose system asks for reduced motion. They
   load nothing and send nothing, and the pages work without them.
-- The fonts, Archivo and Martian Mono, are served from `src/fonts/` under the
-  SIL Open Font License; their licence files are there too.
+- The fonts, Archivo and Ioskeley Mono, are served from `src/fonts/` under the
+  SIL Open Font License; their licence files are there too. Ioskeley Mono
+  is trimmed to the characters a site like this needs (Latin, Greek,
+  punctuation, arrows and maths symbols).
 
 ## Notes
 

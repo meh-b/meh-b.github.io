@@ -22,13 +22,28 @@
   font-style: italic;
   font-display: swap;
 }
+/* Ioskeley Mono, for the small details: four weights, trimmed to Latin,
+   Greek, punctuation, arrows and maths symbols. Each file covers a range of
+   weights, so a rule asking for 250 or 500 gets the nearest one. */
 @font-face {
-  font-family: "Martian Mono";
-  src: url("/fonts/martian-mono.woff2") format("woff2");
-  font-weight: 100 800;
-  font-stretch: 75% 112.5%;
-  font-style: normal;
-  font-display: swap;
+  font-family: "Ioskeley Mono";
+  src: url("/fonts/ioskeley-mono-light.woff2") format("woff2");
+  font-weight: 100 349; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url("/fonts/ioskeley-mono-lightitalic.woff2") format("woff2");
+  font-weight: 100 349; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url("/fonts/ioskeley-mono-regular.woff2") format("woff2");
+  font-weight: 350 549; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Ioskeley Mono";
+  src: url("/fonts/ioskeley-mono-bold.woff2") format("woff2");
+  font-weight: 550 900; font-style: normal; font-display: swap;
 }
 
 /* ----- Settings --------------------------------------------------------- */
@@ -48,7 +63,7 @@
   --fluid-warm:  #eedfca;
 
   --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --mono: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+  --mono: "Ioskeley Mono", ui-monospace, Menlo, Consolas, monospace;
 
   --max:     80rem;                      /* widest the page gets */
   --gutter:  clamp(1rem, 4vw, 2.75rem);  /* space at the sides */
