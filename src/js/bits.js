@@ -6,10 +6,12 @@
 // real pixels. After that, moving the pointer over a picture brings the
 // symbols back around it; they flicker, and fade away behind the pointer.
 //
-// The colours come from each picture: its symbols are in its own ink colour
-// on its own paper, so a green plate turns into green code. A page's header
-// can turn all of this off with  picture-code: no  (site.conf sets the
-// default for every page).
+// The colours come from each picture: every symbol takes the colour the
+// plate shows at its spot (the plate's five-colour map, in
+// _includes/layout.html). Under the pointer the symbols are drawn bright on a
+// darkened patch of the picture, so they carry its colours the way a
+// coloured ASCII drawing would. A page's header can turn all of this off
+// with  picture-code: no  (site.conf sets the default for every page).
 //
 // It's decoration only: it loads nothing, sends nothing, and the pages work
 // the same without it. It's off for anyone whose system asks for reduced
@@ -23,7 +25,8 @@
   var ARRIVE   = 1.8;   // how long a picture takes to go from code to pixels, in seconds
   var RADIUS   = 110;   // under the pointer: how far around it the symbols show, in pixels
   var FADE     = 900;   //   how long they take to fade out, in milliseconds
-  var STRENGTH = 0.9;   //   how strong they get, from 0 to 1
+  var STRENGTH = 0.95;  //   how strong they get, from 0 to 1
+  var PATCH    = 0.92;  //   how dark the patch behind them gets, from 0 to 1
   var CHANGE   = 3;     // how many times a second a symbol changes; 0 keeps them still
 
   // The symbols. Six in ten come from the ASCII set, two from the Greek and
@@ -39,6 +42,10 @@
     "=+*<>/\\|;!?λνξτرزدو",              // middling
     "#$@%&8WMBΦΨΩΣΘشصضطظ"                // dark
   ];
+
+  // Under the pointer it's the other way round, as on a dark screen: bright
+  // spots get heavy symbols and dark ones light symbols.
+  var LENS = [SHADES[0], SHADES[1], "@#%&$8WMBΦΨΩΣΘشصضطظ"];
 
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -111,6 +118,7 @@
       job.cols = Math.max(1, Math.floor(w / cellW));
       job.rows = Math.max(1, Math.floor(h / cellH));
       var shown = colours(job.frame);
+      job.shown = shown;
       job.paper = css(shown(0.96));
       job.ink = css(shown(0));
       job.cells = [];
@@ -152,6 +160,9 @@
         var ink = Math.min(1, Math.max(0, (paper - light[i]) / span));
         cell.shape = ink < 0.12 ? "" : pick(SHADES[ink < 0.35 ? 0 : ink < 0.6 ? 1 : 2]);
         cell.strength = 0.35 + 0.65 * ink;
+        // the plate's colour for this spot, pulled toward the darker end of
+        // its map so it still reads on the paper
+        cell.colour = css(job.shown(light[i] * 0.6));
       });
     }
 
@@ -196,7 +207,7 @@
         var ch = shaped ? cell.shape : cell.noise;
         if (!ch) return;
         ctx.globalAlpha = veil * (shaped ? cell.strength : 0.5);
-        ctx.fillStyle = job.ink;
+        ctx.fillStyle = shaped && cell.colour ? cell.colour : job.ink;
         ctx.fillText(ch, cell.x + cellW / 2, cell.y + cellH / 2, cellW);
       });
       ctx.globalAlpha = 1;
@@ -223,9 +234,30 @@
     }
   }
 
-  // How a plate shows each lightness of its picture, from 0 (ink) to 1
-  // (paper), worked out the same way css/site.css mixes it (.plate__frame).
+  // How a plate shows each lightness of its picture, from 0 (black) to 1
+  // (white): read from the five-colour filter its CSS points at (--map), and
+  // worked out the way the filter does it, straight lines between the colours.
   function colours(frame) {
+    var ref = getComputedStyle(frame).getPropertyValue("--map");
+    var id = /#([\w-]+)/.exec(ref || "");
+    var filter = id && document.getElementById(id[1]);
+    var tables = filter ? ["R", "G", "B"].map(function (c) {
+      var f = filter.querySelector("feFunc" + c);
+      return f ? (f.getAttribute("tableValues") || "").trim().split(/[\s,]+/).map(Number) : [];
+    }) : null;
+    if (!tables || tables.some(function (t) { return t.length < 2 || t.some(isNaN); })) return twoColours(frame);
+    return function (light) {
+      var x = Math.min(1, Math.max(0, light));
+      return tables.map(function (t) {
+        var at = x * (t.length - 1), k = Math.min(t.length - 2, Math.floor(at));
+        return t[k] + (at - k) * (t[k + 1] - t[k]);
+      });
+    };
+  }
+
+  // The same for the plain two-colour mix in css/site.css (.plate__frame),
+  // in case the filter isn't there
+  function twoColours(frame) {
     var style = getComputedStyle(frame);
     var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     var line = rgb(style.getPropertyValue(dark ? "--line-d" : "--line-l"));
@@ -252,6 +284,24 @@
     return "rgb(" + c.map(function (v) { return Math.round(v * 255); }).join(",") + ")";
   }
 
+  // A colour made bright and vivid enough to read on a dark patch, keeping
+  // its hue: more of its colour, and a lightness between 0.64 and 0.82
+  function vivid(c) {
+    var r = c[0], g = c[1], b = c[2];
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+    var d = max - min, h = 0, s = 0;
+    if (d > 0) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+      if (h < 0) h += 6;
+    }
+    l = Math.min(0.82, Math.max(0.64, l));
+    s = Math.min(1, s * 1.9 + 0.1);
+    var C = (1 - Math.abs(2 * l - 1)) * s, X = C * (1 - Math.abs(h % 2 - 1)), m = l - C / 2;
+    var out = h < 1 ? [C, X, 0] : h < 2 ? [X, C, 0] : h < 3 ? [0, C, X] : h < 4 ? [0, X, C] : h < 5 ? [X, 0, C] : [C, 0, X];
+    return out.map(function (v) { return v + m; });
+  }
+
 
   // ===== Code under the pointer ===============================================
   function codeUnderPointer() {
@@ -270,7 +320,55 @@
       p.cols = Math.floor(w / cellW);
       p.rows = Math.floor(h / cellH);
       p.lit.clear();
+      p.spots = null;              // read again the next time the pointer comes over it
       p.canvas.hidden = true;
+    }
+
+    // Read the picture at four points a side per cell of the grid. A cell's
+    // grey leans toward the darkest of its points, so thin lines still show.
+    // Each cell keeps the colour the plate shows there, made vivid for its
+    // symbol, and a kind of symbol by how bright the plate is there. The
+    // patch behind the symbols is the plate's darkest colour.
+    function read(p) {
+      var img = p.frame.querySelector("img");
+      if (!img || !img.complete || !img.naturalWidth || !p.cols || !p.rows) return false;
+      var n = 4, W = p.cols * n, H = p.rows * n;
+      try {
+        var small = document.createElement("canvas");
+        small.width = W;
+        small.height = H;
+        var s = small.getContext("2d", { willReadFrequently: true });
+        s.imageSmoothingQuality = "high";
+        s.drawImage(img, 0, 0, W, H);
+        var data = s.getImageData(0, 0, W, H).data;
+      } catch (err) { return false; }
+      var shown = colours(p.frame);
+      var lum = function (c) { return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+      var black = shown(0), white = shown(1);
+      p.patch = (lum(black) < lum(white) ? black : white).map(function (v) { return Math.round(v * 0.6 * 255); });
+      p.spots = [];
+      for (var r = 0; r < p.rows; r++) {
+        for (var c = 0; c < p.cols; c++) {
+          var sum = 0, least = 1;
+          for (var y = 0; y < n; y++) {
+            for (var x = 0; x < n; x++) {
+              var i = ((r * n + y) * W + c * n + x) * 4;
+              var v = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255;
+              sum += v;
+              if (v < least) least = v;
+            }
+          }
+          var light = 0.4 * sum / (n * n) + 0.6 * least;
+          var colour = shown(light), bright = lum(colour);
+          p.spots.push({ set: LENS[bright > 0.62 ? 2 : bright > 0.32 ? 1 : 0], ink: css(vivid(colour)) });
+        }
+      }
+      p.mask = document.createElement("canvas");      // the patch, one pixel per cell
+      p.mask.width = p.cols;
+      p.mask.height = p.rows;
+      p.maskCtx = p.mask.getContext("2d");
+      p.maskImg = p.maskCtx.createImageData(p.cols, p.rows);
+      return true;
     }
 
     // The canvas for a picture, made the first time the pointer comes over it
@@ -298,6 +396,7 @@
       var frame = e.target.closest(".plate__frame");
       if (!frame) return;
       var p = pictureFor(frame);
+      if (!p.spots) read(p);
       var box = frame.getBoundingClientRect();
       var x = e.clientX - box.left, y = e.clientY - box.top, now = performance.now();
       var c0 = Math.max(0, Math.floor((x - RADIUS) / cellW));
@@ -312,7 +411,7 @@
           var strength = near * near * (3 - 2 * near);       // soft edge
           var key = r * p.cols + c;
           var cell = p.lit.get(key);
-          if (!cell) p.lit.set(key, { ch: symbol(), strength: strength, time: now });
+          if (!cell) p.lit.set(key, { ch: p.spots ? pick(p.spots[key].set) : symbol(), strength: strength, time: now });
           else if (strengthNow(cell, now) < strength) { cell.strength = strength; cell.time = now; }
         }
       }
@@ -325,7 +424,8 @@
     }
 
     // Draw every lit symbol, changing a few and fading them all; stop once
-    // they've gone
+    // they've gone. The dark patch goes down first: one pixel per cell on a
+    // small canvas, stretched smoothly over the picture so its edge is soft.
     function draw() {
       var now = performance.now();
       var seconds = Math.min(0.1, (now - last) / 1000);
@@ -335,13 +435,31 @@
         if (p.canvas.hidden) return;
         var ctx = p.ctx;
         ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
-        ctx.fillStyle = getComputedStyle(p.frame).getPropertyValue("--code").trim() || "#000";
+        var plain = getComputedStyle(p.frame).getPropertyValue("--code").trim() || "#000";
+        var px = p.maskImg ? p.maskImg.data : null;
+        if (px) px.fill(0);
+        var marks = [];
         p.lit.forEach(function (cell, key) {
           var a = strengthNow(cell, now);
           if (a < 0.01) { p.lit.delete(key); return; }
-          if (Math.random() < CHANGE * seconds) cell.ch = symbol();
-          ctx.globalAlpha = a * STRENGTH;
-          ctx.fillText(cell.ch, (key % p.cols + 0.5) * cellW, (Math.floor(key / p.cols) + 0.5) * cellH);
+          var spot = p.spots && p.spots[key];
+          if (Math.random() < CHANGE * seconds) cell.ch = spot ? pick(spot.set) : symbol();
+          if (px && spot) {
+            var k = key * 4;
+            px[k] = p.patch[0]; px[k + 1] = p.patch[1]; px[k + 2] = p.patch[2];
+            px[k + 3] = Math.round(255 * PATCH * Math.min(1, a * 1.4));
+          }
+          marks.push([cell.ch, key, a, spot ? spot.ink : plain]);
+        });
+        if (px) {
+          p.maskCtx.putImageData(p.maskImg, 0, 0);
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(p.mask, 0, 0, p.cols * cellW, p.rows * cellH);
+        }
+        marks.forEach(function (m) {
+          ctx.globalAlpha = Math.min(1, m[2] * 1.5) * STRENGTH;
+          ctx.fillStyle = m[3];
+          ctx.fillText(m[0], (m[1] % p.cols + 0.5) * cellW, (Math.floor(m[1] / p.cols) + 0.5) * cellH);
         });
         ctx.globalAlpha = 1;
         if (p.lit.size) running = true;
@@ -351,6 +469,7 @@
     }
 
     window.addEventListener("resize", function () { pictures.forEach(fit); });
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { pictures.forEach(fit); });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { pictures.forEach(fit); });
     }

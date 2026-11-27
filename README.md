@@ -88,15 +88,18 @@ its `list:` line to the new category, and add it to the index in
   own additions (papers, slides, poems, quotations) are at the end of that
   file.
 - The picture near the top of each page is a "plate": a greyscale file in
-  `src/media/plates/`, which the stylesheet colours to match the page and
-  turns over for dark mode. `plate--moss`, `plate--rust` or `plate--ochre`
-  on the `<figure>` picks the colour; without one it's blue. The pictures
+  `src/media/plates/`, coloured by a five-colour map, with a second map for
+  dark mode. The maps are the SVG filters at the end of
+  `src/_includes/layout.html` (each line of colours is written out above its
+  filter). `plate--moss`, `plate--rust` or `plate--ochre` on the `<figure>`
+  picks the map; without one it's blue. The pictures
   are simulations: the Lee–Yang zeros, the Gaussian free field and its
   level lines, Brownian motion, the membrane model, the critical Ising
   model and Liouville quantum gravity. The Python scripts that made them are
   in `tools/` (they need numpy, scipy, matplotlib and Pillow).
 - `src/js/bits.js` makes the plate arrive as a block of symbols that settles
-  into the picture, and brings the symbols back under the pointer.
+  into the picture, and brings the symbols back under the pointer, drawn in
+  the picture's own colours on a darkened patch of it.
   `picture-code: no` in a page's header turns it off there.
 - `src/js/fluid.js` draws the slowly moving background on pages whose header
   says `background: fluid` (the home page).

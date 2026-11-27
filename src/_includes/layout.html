@@ -50,5 +50,84 @@
     <a class="foot__top" href="#index">Top ↑</a>
   </p>
 </footer>
+
+<!-- The colours of the pictures. Each filter takes a picture's greys, from
+     black to white, through five colours; css/site.css says which filter
+     each kind of plate uses, and js/bits.js reads the same colours for
+     its symbols. -->
+<svg class="plate-maps" aria-hidden="true" focusable="false">
+  <!-- #1f2e6e → #3d4fc4 → #c2499b → #a9c1ee → #e6e9f3 -->
+  <filter id="map-ink" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.122 0.239 0.761 0.663 0.902"/>
+      <feFuncG type="table" tableValues="0.180 0.310 0.286 0.757 0.914"/>
+      <feFuncB type="table" tableValues="0.431 0.769 0.608 0.933 0.953"/>
+    </feComponentTransfer>
+  </filter>
+  <!-- #b4c2f0 → #8a9cf5 → #d65fb3 → #2c3880 → #0f1328 -->
+  <filter id="map-ink-dark" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.706 0.541 0.839 0.173 0.059"/>
+      <feFuncG type="table" tableValues="0.761 0.612 0.373 0.220 0.075"/>
+      <feFuncB type="table" tableValues="0.941 0.961 0.702 0.502 0.157"/>
+    </feComponentTransfer>
+  </filter>
+  <!-- #1e3b2b → #2f7d56 → #e07a5f → #b5d6bf → #e4eadf -->
+  <filter id="map-moss" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.118 0.184 0.878 0.710 0.894"/>
+      <feFuncG type="table" tableValues="0.231 0.490 0.478 0.839 0.918"/>
+      <feFuncB type="table" tableValues="0.169 0.337 0.373 0.749 0.875"/>
+    </feComponentTransfer>
+  </filter>
+  <!-- #b5d3bb → #6cc394 → #f08a6c → #1f4a35 → #0d1811 -->
+  <filter id="map-moss-dark" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.710 0.424 0.941 0.122 0.051"/>
+      <feFuncG type="table" tableValues="0.827 0.765 0.541 0.290 0.094"/>
+      <feFuncB type="table" tableValues="0.733 0.580 0.424 0.208 0.067"/>
+    </feComponentTransfer>
+  </filter>
+  <!-- #5b2412 → #b2401c → #2f8f9d → #ecc3a6 → #f1e3d8 -->
+  <filter id="map-rust" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.357 0.698 0.184 0.925 0.945"/>
+      <feFuncG type="table" tableValues="0.141 0.251 0.561 0.765 0.890"/>
+      <feFuncB type="table" tableValues="0.071 0.110 0.616 0.651 0.847"/>
+    </feComponentTransfer>
+  </filter>
+  <!-- #efc1ab → #ef8a5c → #45b3c2 → #5a2414 → #1c0f0a -->
+  <filter id="map-rust-dark" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.937 0.937 0.271 0.353 0.110"/>
+      <feFuncG type="table" tableValues="0.757 0.541 0.702 0.141 0.059"/>
+      <feFuncB type="table" tableValues="0.671 0.361 0.761 0.078 0.039"/>
+    </feComponentTransfer>
+  </filter>
+  <!-- #4a390c → #9a7414 → #d1495b → #e6d29a → #efe7d1 -->
+  <filter id="map-ochre" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.290 0.604 0.820 0.902 0.937"/>
+      <feFuncG type="table" tableValues="0.224 0.455 0.286 0.824 0.906"/>
+      <feFuncB type="table" tableValues="0.047 0.078 0.357 0.604 0.820"/>
+    </feComponentTransfer>
+  </filter>
+  <!-- #e8d398 → #e4bf4f → #e06878 → #4a3a10 → #191409 -->
+  <filter id="map-ochre-dark" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.910 0.894 0.878 0.290 0.098"/>
+      <feFuncG type="table" tableValues="0.827 0.749 0.408 0.227 0.078"/>
+      <feFuncB type="table" tableValues="0.596 0.310 0.471 0.063 0.035"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
 </body>
 </html>

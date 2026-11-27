@@ -614,3 +614,31 @@ main > .plate--hero { margin-top: 1.75rem; }
   .slides li:nth-child(9)  { animation-delay: 520ms; }
   .slides li:nth-child(10) { animation-delay: 570ms; }
 }
+
+/* ----- Five-colour pictures -----------------------------------------------
+   Each plate runs its greyscale picture through a five-colour map (an SVG
+   filter in _includes/layout.html), so the in-between greys at the edges of
+   lines take on a colour of their own. js/bits.js colours its symbols from
+   the same map.
+   ------------------------------------------------------------------------ */
+
+.plate-maps { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.plate        { --map: url(#map-ink); }
+.plate--moss  { --map: url(#map-moss); }
+.plate--rust  { --map: url(#map-rust); }
+.plate--ochre { --map: url(#map-ochre); }
+@media (prefers-color-scheme: dark) {
+  .plate        { --map: url(#map-ink-dark); }
+  .plate--moss  { --map: url(#map-moss-dark); }
+  .plate--rust  { --map: url(#map-rust-dark); }
+  .plate--ochre { --map: url(#map-ochre-dark); }
+}
+.plate__frame { background: none; }
+.plate__frame::after { content: none; }
+.plate__frame img { filter: var(--map); mix-blend-mode: normal; }
+
+/* The symbols under the pointer are drawn in the picture's own colours on a
+   darkened patch of it, so they sit on top rather than blending in. */
+.plate__code { mix-blend-mode: normal; }
+@media (prefers-color-scheme: dark) { .plate__code { mix-blend-mode: normal; } }
